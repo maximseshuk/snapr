@@ -1,0 +1,183 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "snapr",
+  "description": "Self-hosted backup service for files and databases, with a web UI and a REST API",
+  "favicon": "/favicon.png",
+  "logo": {
+    "light": "/logo-dark.svg",
+    "dark": "/logo-light.svg"
+  },
+  "colors": {
+    "primary": "#3f7d5c",
+    "light": "#6ab389",
+    "dark": "#2c5a41"
+  },
+  "fonts": {
+    "family": "Geist"
+  },
+  "styling": {
+    "codeblocks": "system"
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "assistant",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "grok",
+      "aistudio",
+      "devin",
+      "windsurf",
+      "mcp",
+      "add-mcp",
+      "cursor",
+      "vscode",
+      "devin-mcp",
+      "download-pdf",
+      "download-spec"
+    ],
+    "display": "header"
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Getting started",
+            "pages": ["introduction", "quick-start", "deployment/docker"]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "configuration/overview",
+              {
+                "group": "Server",
+                "icon": "server",
+                "pages": [
+                  "configuration/server/overview",
+                  "configuration/server/auth",
+                  "configuration/server/permissions",
+                  "configuration/server/ui",
+                  "configuration/server/log-limits"
+                ]
+              },
+              "configuration/jobs",
+              {
+                "group": "Sources",
+                "icon": "database",
+                "pages": [
+                  "configuration/sources/overview",
+                  "configuration/sources/local",
+                  "configuration/sources/postgresql",
+                  "configuration/sources/mysql",
+                  "configuration/sources/mariadb",
+                  "configuration/sources/mongodb",
+                  "configuration/sources/redis",
+                  "configuration/sources/sqlite",
+                  "configuration/sources/s3",
+                  "configuration/sources/bunny"
+                ]
+              },
+              {
+                "group": "Storages",
+                "icon": "hard-drive",
+                "pages": [
+                  "configuration/storages/overview",
+                  "configuration/storages/local",
+                  "configuration/storages/s3",
+                  "configuration/storages/sftp",
+                  "configuration/storages/webdav",
+                  "configuration/storages/bunny"
+                ]
+              },
+              "configuration/encryption",
+              "configuration/splitter",
+              {
+                "group": "Notifiers",
+                "icon": "bell",
+                "pages": [
+                  "configuration/notifiers/overview",
+                  "configuration/notifiers/webhook",
+                  "configuration/notifiers/telegram",
+                  "configuration/notifiers/email"
+                ]
+              },
+              "configuration/logs",
+              "configuration/full-example"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API reference",
+        "groups": [
+          {
+            "group": "API reference",
+            "pages": ["api-reference/overview"]
+          },
+          {
+            "group": "Auth",
+            "openapi": "/api-reference/openapi.json",
+            "pages": ["POST /api/v1/auth/login", "POST /api/v1/auth/logout", "GET /api/v1/auth/check"]
+          },
+          {
+            "group": "Jobs",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "GET /api/v1/jobs",
+              "GET /api/v1/jobs/{name}/status",
+              "GET /api/v1/jobs/{name}/config",
+              "POST /api/v1/jobs/{name}/run",
+              "POST /api/v1/jobs/{name}/cancel"
+            ]
+          },
+          {
+            "group": "Backups",
+            "openapi": "/api-reference/openapi.json",
+            "pages": ["GET /api/v1/jobs/{name}/backups", "GET /api/v1/jobs/{name}/backups/{filename}/download"]
+          },
+          {
+            "group": "Logs",
+            "openapi": "/api-reference/openapi.json",
+            "pages": [
+              "GET /api/v1/jobs/{name}/logs",
+              "GET /api/v1/jobs/{name}/logs/stream",
+              "GET /api/v1/logs/system",
+              "GET /api/v1/logs/system/stream"
+            ]
+          },
+          {
+            "group": "System",
+            "openapi": "/api-reference/openapi.json",
+            "pages": ["GET /api/v1/status", "GET /api/v1/settings"]
+          }
+        ]
+      }
+    ]
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "Releases",
+        "href": "https://github.com/maximseshuk/snapr/releases"
+      },
+      {
+        "label": "Donate",
+        "href": "https://ko-fi.com/seshuk"
+      }
+    ],
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/maximseshuk/snapr"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/maximseshuk/snapr"
+    }
+  }
+}

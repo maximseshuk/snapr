@@ -1,8 +1,8 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/docs/public/logo-light.svg">
-  <img src="docs/docs/public/logo-dark.svg" alt="snapr" height="80" />
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo-light.svg">
+  <img src="docs/logo-dark.svg" alt="snapr" height="80" />
 </picture>
 
 <h1>snapr</h1>
@@ -23,7 +23,7 @@
 
 - One job can read from many sources and upload to many storages.
 - Database dumps for Postgres, MySQL, MariaDB, MongoDB, Redis, and SQLite. Plus plain local files.
-- Compression: `tar`, `tar.gz`, `gzip`, `zip`. You can split large archives into parts.
+- Compression: `tar`, `tar.gz`, `tar.zst`, `tar.xz`, `zip`. You can split large archives into parts.
 - Optional encryption with OpenSSL (AES-256-CBC and similar ciphers).
 - Retention per storage — keep the last N runs.
 - Notifications via webhook, Telegram, or email — on success, failure, or both.
@@ -110,7 +110,7 @@ Useful scripts:
 | `pnpm run test` / `test:race` / `test:cover`       | Run the Go test suite                                 |
 | `pnpm run lint` / `lint:fix`                       | Lint Go and web code                                  |
 | `pnpm run format` / `format:check`                 | Format Go and web code                                |
-| `pnpm run docs:dev` / `docs:build`                 | Run or build the docs site                            |
+| `pnpm run docs:dev` / `docs:validate`              | Run the docs site locally, or validate it             |
 
 ## Documentation
 
@@ -121,7 +121,7 @@ Full docs are at **<https://snapr.seshuk.im/>**:
 - [Docker deployment](https://snapr.seshuk.im/deployment/docker)
 - [API reference](https://snapr.seshuk.im/api/)
 
-Source files for the docs live in [`docs/docs/`](docs/docs/).
+Source files for the docs live in [`docs/`](docs/).
 
 ## Support
 

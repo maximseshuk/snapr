@@ -30,6 +30,10 @@ CHANGELOG.md
 # claude / agent tooling
 .claude/settings.local.json
 .agents/
+.omc/*
+!.omc/skills/
+**/.omc/*
+!**/.omc/skills/
 
 # os
 .DS_Store

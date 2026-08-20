@@ -1,0 +1,875 @@
+{
+  "components": {
+    "schemas": {
+      "BackupFile": {
+        "additionalProperties": false,
+        "properties": {
+          "createdAt": { "type": "string" },
+          "fullDownloadSupported": { "type": "boolean" },
+          "id": { "type": "string" },
+          "isSplit": { "type": "boolean" },
+          "jobName": { "type": "string" },
+          "name": { "type": "string" },
+          "partsCount": { "format": "int64", "type": "integer" },
+          "path": { "type": "string" },
+          "size": { "format": "int64", "type": "integer" },
+          "storageType": { "type": "string" }
+        },
+        "required": [
+          "id",
+          "jobName",
+          "name",
+          "path",
+          "size",
+          "createdAt",
+          "storageType",
+          "isSplit",
+          "fullDownloadSupported"
+        ],
+        "type": "object"
+      },
+      "CancelJobOutputBody": {
+        "additionalProperties": false,
+        "properties": { "cancelledAt": { "description": "RFC3339", "type": "string" }, "job": { "type": "string" } },
+        "required": ["job", "cancelledAt"],
+        "type": "object"
+      },
+      "CheckAuthOutputBody": {
+        "additionalProperties": false,
+        "properties": { "authEnabled": { "type": "boolean" }, "authenticated": { "type": "boolean" } },
+        "required": ["authenticated", "authEnabled"],
+        "type": "object"
+      },
+      "EncryptionDetail": {
+        "additionalProperties": false,
+        "properties": { "cipher": { "type": "string" }, "type": { "type": "string" } },
+        "type": "object"
+      },
+      "ErrorDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "description": "Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id'",
+            "type": "string"
+          },
+          "message": { "description": "Error message text", "type": "string" },
+          "value": { "description": "The value at the given location" }
+        },
+        "type": "object"
+      },
+      "ErrorModel": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "description": "A human-readable explanation specific to this occurrence of the problem.",
+            "examples": ["Property foo is required but is missing."],
+            "type": "string"
+          },
+          "errors": {
+            "description": "Optional list of individual error details",
+            "items": { "$ref": "#/components/schemas/ErrorDetail" },
+            "type": ["array", "null"]
+          },
+          "instance": {
+            "description": "A URI reference that identifies the specific occurrence of the problem.",
+            "examples": ["https://example.com/error-log/abc123"],
+            "format": "uri",
+            "type": "string"
+          },
+          "status": { "description": "HTTP status code", "examples": [400], "format": "int64", "type": "integer" },
+          "title": {
+            "description": "A short, human-readable summary of the problem type. This value should not change between occurrences of the error.",
+            "examples": ["Bad Request"],
+            "type": "string"
+          },
+          "type": {
+            "default": "about:blank",
+            "description": "A URI reference to human-readable documentation for the error.",
+            "examples": ["https://example.com/errors/example"],
+            "format": "uri",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "JobConfigOutputBody": {
+        "additionalProperties": false,
+        "properties": { "config": { "$ref": "#/components/schemas/JobDetail" }, "job": { "type": "string" } },
+        "required": ["job", "config"],
+        "type": "object"
+      },
+      "JobDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "compression": { "type": "string" },
+          "defaultStorage": { "type": "string" },
+          "encryption": { "$ref": "#/components/schemas/EncryptionDetail" },
+          "hasAfterScript": { "type": "boolean" },
+          "hasBeforeScript": { "type": "boolean" },
+          "name": { "type": "string" },
+          "notifiers": { "items": { "$ref": "#/components/schemas/NotifierDetail" }, "type": ["array", "null"] },
+          "retention": { "$ref": "#/components/schemas/RetentionDetail" },
+          "schedule": { "type": "string" },
+          "sources": { "items": { "$ref": "#/components/schemas/SourceDetail" }, "type": ["array", "null"] },
+          "split": { "$ref": "#/components/schemas/SplitDetail" },
+          "storages": { "items": { "$ref": "#/components/schemas/StorageDetail" }, "type": ["array", "null"] }
+        },
+        "required": ["name", "schedule"],
+        "type": "object"
+      },
+      "JobListItem": {
+        "additionalProperties": false,
+        "properties": {
+          "active": { "type": "boolean" },
+          "lastResult": { "$ref": "#/components/schemas/LastResult" },
+          "lastRun": { "type": "string" },
+          "name": { "type": "string" },
+          "nextRun": { "type": "string" },
+          "schedule": { "type": "string" },
+          "sourcesCount": { "format": "int64", "type": "integer" },
+          "status": { "type": "string" },
+          "storagesCount": { "format": "int64", "type": "integer" }
+        },
+        "required": ["name", "schedule", "sourcesCount", "storagesCount", "status", "active"],
+        "type": "object"
+      },
+      "JobLogsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "duration": { "type": "string" },
+          "endTime": { "type": "string" },
+          "error": { "type": "string" },
+          "job": { "type": "string" },
+          "logs": { "items": { "type": "string" }, "type": ["array", "null"] },
+          "startTime": { "type": "string" },
+          "status": { "type": "string" }
+        },
+        "required": ["job", "logs"],
+        "type": "object"
+      },
+      "JobStatusResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "active": { "type": "boolean" },
+          "lastResult": { "$ref": "#/components/schemas/LastResult" },
+          "lastRun": { "description": "RFC3339", "type": "string" },
+          "name": { "type": "string" },
+          "nextRun": { "description": "RFC3339", "type": "string" },
+          "status": { "enum": ["idle", "running"], "type": "string" }
+        },
+        "required": ["name", "status", "active"],
+        "type": "object"
+      },
+      "LastResult": {
+        "additionalProperties": false,
+        "properties": {
+          "duration": { "type": "string" },
+          "error": { "type": "string" },
+          "success": { "type": "boolean" }
+        },
+        "required": ["success"],
+        "type": "object"
+      },
+      "ListBackupsOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "backups": { "items": { "$ref": "#/components/schemas/BackupFile" }, "type": ["array", "null"] },
+          "job": { "type": "string" }
+        },
+        "required": ["job", "backups"],
+        "type": "object"
+      },
+      "ListJobsOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "jobs": { "items": { "$ref": "#/components/schemas/JobListItem" }, "type": ["array", "null"] }
+        },
+        "required": ["jobs"],
+        "type": "object"
+      },
+      "LogStreamMessage": {
+        "additionalProperties": false,
+        "properties": { "line": { "type": "string" } },
+        "required": ["line"],
+        "type": "object"
+      },
+      "LoginInputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "password": { "minLength": 1, "type": "string" },
+          "username": { "minLength": 1, "type": "string" }
+        },
+        "required": ["username", "password"],
+        "type": "object"
+      },
+      "NotifierDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "chatId": { "type": "string" },
+          "from": { "type": "string" },
+          "name": { "type": "string" },
+          "onFailure": { "type": "boolean" },
+          "onSuccess": { "type": "boolean" },
+          "smtpHost": { "type": "string" },
+          "to": { "items": { "type": "string" }, "type": ["array", "null"] },
+          "type": { "type": "string" },
+          "urlHost": { "type": "string" }
+        },
+        "required": ["type", "onSuccess", "onFailure"],
+        "type": "object"
+      },
+      "RetentionDetail": {
+        "additionalProperties": false,
+        "properties": { "last": { "format": "int64", "type": "integer" } },
+        "required": ["last"],
+        "type": "object"
+      },
+      "RunJobOutputBody": {
+        "additionalProperties": false,
+        "properties": { "job": { "type": "string" }, "startedAt": { "description": "RFC3339", "type": "string" } },
+        "required": ["job", "startedAt"],
+        "type": "object"
+      },
+      "SettingsLogLimits": {
+        "additionalProperties": false,
+        "properties": {
+          "jobLogs": { "format": "int64", "type": "integer" },
+          "systemLogs": { "format": "int64", "type": "integer" }
+        },
+        "required": ["jobLogs", "systemLogs"],
+        "type": "object"
+      },
+      "SettingsLogs": {
+        "additionalProperties": false,
+        "properties": { "perJob": { "type": "boolean" }, "system": { "type": "boolean" } },
+        "required": ["system", "perJob"],
+        "type": "object"
+      },
+      "SettingsPermissions": {
+        "additionalProperties": false,
+        "properties": {
+          "allowBackupDownload": { "type": "boolean" },
+          "allowManualRun": { "type": "boolean" },
+          "showConfig": { "type": "boolean" }
+        },
+        "required": ["allowManualRun", "allowBackupDownload", "showConfig"],
+        "type": "object"
+      },
+      "SettingsResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "logLimits": { "$ref": "#/components/schemas/SettingsLogLimits" },
+          "logs": { "$ref": "#/components/schemas/SettingsLogs" },
+          "permissions": { "$ref": "#/components/schemas/SettingsPermissions" }
+        },
+        "required": ["logLimits", "logs"],
+        "type": "object"
+      },
+      "SourceDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "allDatabases": { "type": "boolean" },
+          "database": { "type": "string" },
+          "endpoint": { "type": "string" },
+          "excludeTables": { "items": { "type": "string" }, "type": ["array", "null"] },
+          "excludes": { "items": { "type": "string" }, "type": ["array", "null"] },
+          "extraParams": { "additionalProperties": { "type": "string" }, "type": "object" },
+          "hasUri": { "type": "boolean" },
+          "host": { "type": "string" },
+          "oplog": { "type": "boolean" },
+          "path": { "type": "string" },
+          "port": { "format": "int64", "type": "integer" },
+          "syncPath": { "type": "string" },
+          "tables": { "items": { "type": "string" }, "type": ["array", "null"] },
+          "type": { "type": "string" },
+          "username": { "type": "string" },
+          "zoneName": { "type": "string" }
+        },
+        "required": ["type"],
+        "type": "object"
+      },
+      "SplitDetail": {
+        "additionalProperties": false,
+        "properties": { "chunkSize": { "type": "string" } },
+        "required": ["chunkSize"],
+        "type": "object"
+      },
+      "StatusResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "environment": { "examples": ["production"], "type": "string" },
+          "jobsCount": { "examples": [3], "format": "int64", "type": "integer" },
+          "status": { "description": "Process health", "examples": ["ok"], "type": "string" },
+          "uptime": { "description": "Uptime in seconds", "examples": [1234], "format": "int64", "type": "integer" },
+          "version": { "examples": ["1.0.0"], "type": "string" }
+        },
+        "required": ["status", "version", "uptime", "environment", "jobsCount"],
+        "type": "object"
+      },
+      "StorageDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "bucket": { "type": "string" },
+          "endpoint": { "type": "string" },
+          "hasKnownHosts": { "type": "boolean" },
+          "hasPrivateKey": { "type": "boolean" },
+          "hasUrl": { "type": "boolean" },
+          "host": { "type": "string" },
+          "name": { "type": "string" },
+          "path": { "type": "string" },
+          "port": { "format": "int64", "type": "integer" },
+          "pullZoneHostname": { "type": "string" },
+          "region": { "type": "string" },
+          "storageClass": { "type": "string" },
+          "strictHostKey": { "type": "boolean" },
+          "type": { "type": "string" },
+          "urlHost": { "type": "string" },
+          "username": { "type": "string" },
+          "zoneName": { "type": "string" }
+        },
+        "required": ["name", "type"],
+        "type": "object"
+      },
+      "SuccessOutputBody": {
+        "additionalProperties": false,
+        "properties": { "success": { "type": "boolean" } },
+        "required": ["success"],
+        "type": "object"
+      },
+      "SystemLogsOutputBody": {
+        "additionalProperties": false,
+        "properties": { "logs": { "items": { "type": "string" }, "type": ["array", "null"] } },
+        "required": ["logs"],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "session": {
+        "description": "Session JWT issued by POST /auth/login. Public endpoints ignore it.",
+        "in": "cookie",
+        "name": "snapr_session",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "snapr is a self-hosted backup service. This document describes its JSON HTTP API.",
+    "title": "snapr API",
+    "version": "dev"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/auth/check": {
+      "get": {
+        "operationId": "checkAuth",
+        "parameters": [{ "in": "header", "name": "Cookie", "schema": { "type": "string" } }],
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CheckAuthOutputBody" } } },
+            "description": "OK"
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "summary": "Report current auth state",
+        "tags": ["Auth"]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "login",
+        "parameters": [
+          { "in": "header", "name": "X-Forwarded-For", "schema": { "type": "string" } },
+          { "in": "header", "name": "X-Real-IP", "schema": { "type": "string" } },
+          { "in": "header", "name": "Accept-Language", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginInputBody" } } },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessOutputBody" } } },
+            "description": "OK",
+            "headers": { "Set-Cookie": { "schema": { "type": "string" } } }
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "summary": "Issue a session cookie",
+        "tags": ["Auth"]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SuccessOutputBody" } } },
+            "description": "OK",
+            "headers": { "Set-Cookie": { "schema": { "type": "string" } } }
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "summary": "Clear the session cookie",
+        "tags": ["Auth"]
+      }
+    },
+    "/api/v1/jobs": {
+      "get": {
+        "operationId": "listJobs",
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ListJobsOutputBody" } } },
+            "description": "OK"
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "security": [{ "session": [] }],
+        "summary": "List jobs",
+        "tags": ["Jobs"]
+      }
+    },
+    "/api/v1/jobs/{name}/backups": {
+      "get": {
+        "operationId": "listJobBackups",
+        "parameters": [
+          {
+            "description": "Job name as declared in snapr.yaml",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "description": "Job name as declared in snapr.yaml",
+              "examples": ["postgres-nightly"],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ListBackupsOutputBody" } } },
+            "description": "OK"
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "security": [{ "session": [] }],
+        "summary": "List snapshots for a job",
+        "tags": ["Backups"]
+      }
+    },
+    "/api/v1/jobs/{name}/backups/{filename}/download": {
+      "get": {
+        "description": "Returns the archive bytes (200) or a 307 redirect when the storage backend issues signed URLs (S3 signed mode, Bunny Pull Zone).",
+        "operationId": "downloadBackup",
+        "parameters": [
+          { "in": "path", "name": "name", "required": true, "schema": { "type": "string" } },
+          {
+            "description": "Snapshot ID or part filename. Must not contain '/', '\\', or '..'.",
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "description": "Snapshot ID or part filename. Must not contain '/', '\\', or '..'.",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/octet-stream": {
+                "schema": { "contentMediaType": "application/octet-stream", "format": "binary", "type": "string" }
+              }
+            },
+            "description": "Archive stream"
+          },
+          "307": { "description": "Redirect to a signed storage URL" },
+          "400": { "description": "Filename contains '/', '\\', or '..'" },
+          "403": { "description": "server.permissions.allowBackupDownload is false" },
+          "404": { "description": "Job or snapshot not found" },
+          "501": { "description": "Storage backend has no download support" }
+        },
+        "security": [{ "session": [] }],
+        "summary": "Download one snapshot or part",
+        "tags": ["Backups"]
+      }
+    },
+    "/api/v1/jobs/{name}/cancel": {
+      "post": {
+        "operationId": "cancelJob",
+        "parameters": [
+          {
+            "description": "Job name as declared in snapr.yaml",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "description": "Job name as declared in snapr.yaml",
+              "examples": ["postgres-nightly"],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CancelJobOutputBody" } } },
+            "description": "OK"
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "security": [{ "session": [] }],
+        "summary": "Cancel an in-flight job",
+        "tags": ["Jobs"]
+      }
+    },
+    "/api/v1/jobs/{name}/config": {
+      "get": {
+        "description": "When server.permissions.showConfig is false, only name and schedule are returned.",
+        "operationId": "getJobConfig",
+        "parameters": [
+          {
+            "description": "Job name as declared in snapr.yaml",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "description": "Job name as declared in snapr.yaml",
+              "examples": ["postgres-nightly"],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobConfigOutputBody" } } },
+            "description": "OK"
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "security": [{ "session": [] }],
+        "summary": "Job config (secrets stripped)",
+        "tags": ["Jobs"]
+      }
+    },
+    "/api/v1/jobs/{name}/logs": {
+      "get": {
+        "operationId": "getJobLogs",
+        "parameters": [
+          {
+            "description": "Job name as declared in snapr.yaml",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "description": "Job name as declared in snapr.yaml",
+              "examples": ["postgres-nightly"],
+              "type": "string"
+            }
+          },
+          {
+            "description": "How many lines to return. Capped at 50000.",
+            "explode": false,
+            "in": "query",
+            "name": "tail",
+            "schema": {
+              "description": "How many lines to return. Capped at 50000.",
+              "format": "int64",
+              "maximum": 50000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobLogsResponse" } } },
+            "description": "OK"
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "security": [{ "session": [] }],
+        "summary": "Tail a job log plus run metadata",
+        "tags": ["Logs"]
+      }
+    },
+    "/api/v1/jobs/{name}/logs/stream": {
+      "get": {
+        "operationId": "streamJobLogs",
+        "parameters": [
+          {
+            "description": "Job name as declared in snapr.yaml",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "description": "Job name as declared in snapr.yaml",
+              "examples": ["postgres-nightly"],
+              "type": "string"
+            }
+          },
+          {
+            "description": "How many lines to return. Capped at 50000.",
+            "explode": false,
+            "in": "query",
+            "name": "tail",
+            "schema": {
+              "description": "How many lines to return. Capped at 50000.",
+              "format": "int64",
+              "maximum": 50000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "description": "Each oneOf object in the array represents one possible Server Sent Events (SSE) message, serialized as UTF-8 text according to the SSE specification.",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "properties": {
+                          "data": { "$ref": "#/components/schemas/LogStreamMessage" },
+                          "event": { "const": "message", "description": "The event name.", "type": "string" },
+                          "id": { "description": "The event ID.", "type": "integer" },
+                          "retry": { "description": "The retry time in milliseconds.", "type": "integer" }
+                        },
+                        "required": ["data"],
+                        "title": "Event message",
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "title": "Server Sent Events",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "security": [{ "session": [] }],
+        "summary": "Stream a per-job log (SSE)",
+        "tags": ["Logs"]
+      }
+    },
+    "/api/v1/jobs/{name}/run": {
+      "post": {
+        "description": "Reserves a run slot and returns immediately. The backup runs in the background.",
+        "operationId": "runJob",
+        "parameters": [
+          {
+            "description": "Job name as declared in snapr.yaml",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "description": "Job name as declared in snapr.yaml",
+              "examples": ["postgres-nightly"],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RunJobOutputBody" } } },
+            "description": "Accepted"
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "security": [{ "session": [] }],
+        "summary": "Trigger a job run",
+        "tags": ["Jobs"]
+      }
+    },
+    "/api/v1/jobs/{name}/status": {
+      "get": {
+        "operationId": "getJobStatus",
+        "parameters": [
+          {
+            "description": "Job name as declared in snapr.yaml",
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "description": "Job name as declared in snapr.yaml",
+              "examples": ["postgres-nightly"],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/JobStatusResponse" } } },
+            "description": "OK"
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "security": [{ "session": [] }],
+        "summary": "Single-job status",
+        "tags": ["Jobs"]
+      }
+    },
+    "/api/v1/logs/system": {
+      "get": {
+        "operationId": "getSystemLogs",
+        "parameters": [
+          {
+            "description": "How many lines to return. Capped at 50000.",
+            "explode": false,
+            "in": "query",
+            "name": "tail",
+            "schema": {
+              "description": "How many lines to return. Capped at 50000.",
+              "format": "int64",
+              "maximum": 50000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SystemLogsOutputBody" } } },
+            "description": "OK"
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "security": [{ "session": [] }],
+        "summary": "Tail the system log",
+        "tags": ["Logs"]
+      }
+    },
+    "/api/v1/logs/system/stream": {
+      "get": {
+        "description": "Server-Sent Events. Heartbeat ': ping' frames every 15 seconds.",
+        "operationId": "streamSystemLogs",
+        "parameters": [
+          {
+            "description": "How many lines to return. Capped at 50000.",
+            "explode": false,
+            "in": "query",
+            "name": "tail",
+            "schema": {
+              "description": "How many lines to return. Capped at 50000.",
+              "format": "int64",
+              "maximum": 50000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "description": "Each oneOf object in the array represents one possible Server Sent Events (SSE) message, serialized as UTF-8 text according to the SSE specification.",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "properties": {
+                          "data": { "$ref": "#/components/schemas/LogStreamMessage" },
+                          "event": { "const": "message", "description": "The event name.", "type": "string" },
+                          "id": { "description": "The event ID.", "type": "integer" },
+                          "retry": { "description": "The retry time in milliseconds.", "type": "integer" }
+                        },
+                        "required": ["data"],
+                        "title": "Event message",
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "title": "Server Sent Events",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "security": [{ "session": [] }],
+        "summary": "Stream the system log (SSE)",
+        "tags": ["Logs"]
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "description": "Log limits, file-sink toggles, permission set. Public — the UI reads it before login.",
+        "operationId": "getSettings",
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SettingsResponse" } } },
+            "description": "OK"
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "summary": "UI bootstrap settings",
+        "tags": ["System"]
+      }
+    },
+    "/api/v1/status": {
+      "get": {
+        "description": "Liveness check used by Docker HEALTHCHECK. Always public — no auth required.",
+        "operationId": "getStatus",
+        "responses": {
+          "200": {
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StatusResponse" } } },
+            "description": "OK"
+          },
+          "default": {
+            "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ErrorModel" } } },
+            "description": "Error"
+          }
+        },
+        "summary": "Process status",
+        "tags": ["System"]
+      }
+    }
+  }
+}

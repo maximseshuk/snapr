@@ -1,29 +1,18 @@
-# Rspress website
+# snapr docs
 
-## Setup
-
-Install the dependencies:
+Documentation site for [snapr](https://github.com/maximseshuk/snapr), built with [Mintlify](https://mintlify.com).
 
 ```bash
-npm install
+pnpm install
+pnpm run openapi   # regenerate api-reference/openapi.json from the Go sources
+pnpm run dev       # local preview on http://localhost:3000
 ```
 
-## Get started
-
-Start the dev server:
+Useful checks before pushing:
 
 ```bash
-npm run dev
+pnpm run validate      # validate docs.json and page frontmatter
+pnpm run check-links   # find broken internal links
 ```
 
-Build the website for production:
-
-```bash
-npm run build
-```
-
-Preview the production build locally:
-
-```bash
-npm run preview
-```
+Pages live next to `docs.json` as `.mdx` files. The navigation is defined in `docs.json`.

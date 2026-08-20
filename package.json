@@ -25,8 +25,9 @@
     "stack:reset": "docker compose -f examples/dev/docker-compose.yml down -v",
     "stack:logs": "docker compose -f examples/dev/docker-compose.yml logs -f",
     "docs:dev": "pnpm --filter docs dev",
-    "docs:build": "pnpm --filter docs build",
-    "docs:preview": "pnpm --filter docs preview",
+    "docs:openapi": "pnpm --filter docs openapi",
+    "docs:validate": "pnpm --filter docs validate",
+    "docs:links": "pnpm --filter docs check-links",
     "test": "go test ./...",
     "test:race": "go test -race ./...",
     "test:cover": "go test -cover ./...",
@@ -43,7 +44,7 @@
     "lint:web:fix": "oxlint --fix",
     "lint:go": "go vet ./... && go tool golangci-lint run ./...",
     "lint:go:fix": "go tool golangci-lint run --fix ./...",
-    "clean": "rm -rf bin web/dist docs/doc_build coverage.out coverage.html && pnpm -r exec rm -rf node_modules && rm -rf node_modules",
+    "clean": "rm -rf bin web/dist coverage.out coverage.html && pnpm -r exec rm -rf node_modules && rm -rf node_modules",
     "changelog": "git-cliff --latest",
     "changelog:unreleased": "git-cliff --unreleased",
     "changelog:full": "git-cliff",
@@ -60,8 +61,8 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "10.18.0",
-      "onFail": "warning"
+      "version": "11.22.0",
+      "onFail": "warn"
     },
     "runtime": {
       "name": "node",
