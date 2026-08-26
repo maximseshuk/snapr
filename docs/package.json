@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "openapi": "cd .. && go run ./cmd/snapr openapi > docs/api-reference/openapi.json",
+    "openapi": "cd .. && go run ./cmd/snapr openapi > docs/api-reference/openapi.json && oxfmt docs/api-reference/openapi.json",
     "dev": "mint dev",
     "validate": "mint validate",
     "check-links": "mint broken-links"
